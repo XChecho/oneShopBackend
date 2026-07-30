@@ -30,14 +30,24 @@ STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
-# Configuración de seguridad para producción
+# Configuracion de seguridad para produccion
 if not DEBUG:
-    SECURE_SSL_REDIRECT = False  # Nginx maneja la redirección
+    SECURE_SSL_REDIRECT = False  # Nginx maneja la redireccion
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_BROWSER_XSS_FILTER = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
     X_FRAME_OPTIONS = 'DENY'
+
+# Confiar en headers de proxy (nginx envia X-Forwarded-Proto)
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+USE_X_FORWARDED_HOST = True
+
+# CSRF: origenes de confianza para POST desde HTTPS
+CSRF_TRUSTED_ORIGINS = os.environ.get(
+    'DJANGO_CSRF_ORIGINS',
+    'https://oneshopapi.xchecho.com'
+).split(',')
 
 INSTALLED_APPS = [
     'django.contrib.admin',
