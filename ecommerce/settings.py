@@ -146,7 +146,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # Configuración de CORS desde variable de entorno
 CORS_ALLOWED_ORIGINS = os.environ.get(
     'DJANGO_CORS_ORIGINS',
-    'http://localhost:3000,http://127.0.0.1:3000'
+    'https://oneshop.xchecho.com,https://oneshopfrontend.vercel.app,http://localhost:3000'
 ).split(',')
 
 # Permitir todas las origins en desarrollo

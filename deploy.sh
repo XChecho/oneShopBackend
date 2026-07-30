@@ -105,7 +105,7 @@ setup() {
 DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY}
 DJANGO_DEBUG=False
 DJANGO_ALLOWED_HOSTS=${DOMAIN},localhost
-DJANGO_CORS_ORIGINS=https://oneshopfrontend.vercel.app,http://localhost:3000
+DJANGO_CORS_ORIGINS=https://oneshop.xchecho.com,https://oneshopfrontend.vercel.app,http://localhost:3000
 DJANGO_DB_PATH=/app/data/db.sqlite3
 EOF
         log_info "Archivo .env creado con clave secreta generada"
