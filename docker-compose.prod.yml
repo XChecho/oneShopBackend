@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   backend:
     build: .
@@ -15,6 +13,7 @@ services:
       - DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY}
       - DJANGO_ALLOWED_HOSTS=${DJANGO_ALLOWED_HOSTS:-oneshopapi.xchecho.com,localhost}
       - DJANGO_CORS_ORIGINS=${DJANGO_CORS_ORIGINS:-https://oneshopfrontend.vercel.app,http://localhost:3000}
+      - DJANGO_DB_PATH=/app/data/db.sqlite3
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/api/products/"]
@@ -36,7 +35,19 @@ services:
     depends_on:
       - backend
     restart: unless-stopped
-    command: "/bin/sh -c 'while :; do sleep 6h & wait $${!}; nginx -s reload; done & nginx -g \"daemon off;\"'"
+    # Crea certificado dummy si no existe (necesario para que nginx arranque antes de Let's Encrypt)
+    entrypoint: |
+      /bin/sh -c '
+      if [ ! -f /etc/letsencrypt/live/oneshopapi.xchecho.com/fullchain.pem ]; then
+        echo "Creando certificado autofirmado temporal..."
+        mkdir -p /etc/letsencrypt/live/oneshopapi.xchecho.com
+        openssl req -x509 -nodes -newkey rsa:2048 -days 1 \
+          -keyout /etc/letsencrypt/live/oneshopapi.xchecho.com/privkey.pem \
+          -out /etc/letsencrypt/live/oneshopapi.xchecho.com/fullchain.pem \
+          -subj "/CN=oneshopapi.xchecho.com" 2>/dev/null
+      fi
+      while :; do sleep 6h; nginx -s reload; done & nginx -g "daemon off;"
+      '
 
   certbot:
     image: certbot/certbot

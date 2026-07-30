@@ -24,6 +24,10 @@ media/
 # Docker
 docker-compose.override.yml
 
+# Backup de base de datos
+backup-*.sqlite3
+data/
+
 # Logs
 logs/
 *.log
